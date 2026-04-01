@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIY Tracker — ESTIA 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">
+        <div class="brand-mark"><i class="fa-solid fa-hammer"></i></div>
+        DIY<span>Tracker</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Navigation</div>
+      <div class="nav-item active" onclick="navigate('catalogue')" id="nav-catalogue">
+        <i class="fa-solid fa-compass nav-icon"></i> Catalogue
+      </div>
+      <div class="nav-item" onclick="navigate('dashboard')" id="nav-dashboard">
+        <i class="fa-solid fa-house nav-icon"></i> Mon espace
+      </div>
+      <div class="nav-item" onclick="navigate('notifications')" id="nav-notifications">
+        <i class="fa-solid fa-bell nav-icon"></i> Notifications
+        <span class="notif-count" id="notifCount" style="display:none;"></span>
+      </div>
+    </div>
+
+    <div class="nav-section" id="nav-auth-section">
+      <div class="nav-label">Compte</div>
+      <div class="nav-item" onclick="navigate('auth')" id="nav-auth">
+        <i class="fa-solid fa-right-to-bracket nav-icon"></i> Connexion
+      </div>
+    </div>
+
+    <div class="nav-section" id="nav-admin-section" style="display:none;">
+      <div class="nav-label">Administration</div>
+      <div class="nav-item" onclick="navigate('admin')" id="nav-admin">
+        <i class="fa-solid fa-shield-halved nav-icon"></i> Panneau admin
+      </div>
+    </div>
+
+    <div class="sidebar-user" id="sidebarUser" style="display:none;">
+      <div class="user-avatar-sm" id="sidebarAvatar">A</div>
+      <div class="user-info-sm">
+        <div class="user-name-sm" id="sidebarName">—</div>
+        <div class="user-role-sm" id="sidebarRole">—</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()" title="Déconnexion">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <h1 class="topbar-title" id="topbarTitle">Catalogue</h1>
+      <div class="topbar-actions" id="topbarActions"></div>
+    </div>
+
+    <!-- ===== PAGE : CATALOGUE ===== -->
+    <div class="page active" id="page-catalogue">
+      <div class="hero-strip">
+        <div>
+          <div class="hero-tag"><i class="fa-solid fa-screwdriver-wrench"></i> ESTIA 2026</div>
+          <h2 class="hero-headline">Créez, partagez, <span class="accent">construisez</span></h2>
+          <p class="hero-sub">Suivez vos projets DIY, gérez vos matériaux, inspirez la communauté.</p>
+        </div>
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-pill"><span class="stat-num" id="statProjets">—</span><span class="stat-lbl">projets</span></div>
+          <div class="stat-pill"><span class="stat-num" id="statUsers">—</span><span class="stat-lbl">makers</span></div>
+          <div class="stat-pill"><span class="stat-num" id="statEtapes">—</span><span class="stat-lbl">étapes</span></div>
+        </div>
+      </div>
+
+      <!-- Filtres -->
+      <div class="filters-bar">
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un projet…" oninput="filterCatalogue()">
+        </div>
+        <select id="filterStatut" class="filter-select" onchange="filterCatalogue()">
+          <option value="">Tous les statuts</option>
+          <option value="idee">💡 Idée</option>
+          <option value="en_cours">🔨 En cours</option>
+          <option value="termine">✅ Terminé</option>
+          <option value="pause">⏸ En pause</option>
+        </select>
+        <select id="filterCat" class="filter-select" onchange="filterCatalogue()">
+          <option value="">Toutes les catégories</option>
+        </select>
+      </div>
+
+      <div class="grid-cards" id="catalogueGrid"></div>
+    </div>
+
+    <!-- ===== PAGE : DÉTAIL PROJET ===== -->
+    <div class="page" id="page-detail">
+      <div id="detailContent"></div>
+    </div>
+
+    <!-- ===== PAGE : DASHBOARD ===== -->
+    <div class="page" id="page-dashboard">
+      <div id="dashboardContent"></div>
+    </div>
+
+    <!-- ===== PAGE : NOTIFICATIONS ===== -->
+    <div class="page" id="page-notifications">
+      <div id="notifContent"></div>
+    </div>
+
+    <!-- ===== PAGE : AUTH ===== -->
+    <div class="page" id="page-auth">
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <!-- Tabs -->
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Connexion</button>
+            <button class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Inscription</button>
+          </div>
+
+          <!-- Login -->
+          <div id="formLogin">
+            <div class="demo-label">Accès rapide</div>
+            <div class="demo-grid">
+              <button class="demo-btn" onclick="quickLogin('admin@estia.fr','password')">
+                <div class="demo-icon admin"><i class="fa-solid fa-shield-halved"></i></div>
+                <div><div class="demo-role">Admin</div><div class="demo-creds">admin@estia.fr</div></div>
+              </button>
+              <button class="demo-btn" onclick="quickLogin('alice@estia.fr','password')">
+                <div class="demo-icon user"><i class="fa-solid fa-user"></i></div>
+                <div><div class="demo-role">Utilisateur</div><div class="demo-creds">alice@estia.fr</div></div>
+              </button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-mail</label>
+              <input type="email" id="loginEmail" class="form-control" placeholder="vous@exemple.fr">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mot de passe</label>
+              <input type="password" id="loginPwd" class="form-control" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary btn-block" onclick="doLogin()">
+              <i class="fa-solid fa-right-to-bracket"></i> Se connecter
+            </button>
+          </div>
+
+          <!-- Signup -->
+          <div id="formSignup" style="display:none;">
+            <div class="form-group">
+              <label class="form-label">Nom complet *</label>
+              <input type="text" id="suNom" class="form-control" placeholder="Prénom Nom">
+            </div>
+            <div class="form-group">
+              <label class="form-label">E-mail *</label>
+              <input type="email" id="suEmail" class="form-control" placeholder="vous@exemple.fr">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mot de passe * (8 car. min.)</label>
+              <input type="password" id="suPwd" class="form-control" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary btn-block" onclick="doSignup()">
+              <i class="fa-solid fa-user-plus"></i> Créer mon compte
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE : ADMIN ===== -->
+    <div class="page" id="page-admin">
+      <div id="adminContent"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+<div id="modalOverlay" class="modal-overlay" onclick="closeModal()">
+  <div class="modal" id="modalBox" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modal</h3>
+      <button class="btn-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ===== TOASTS ===== -->
+<div id="toasts"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
